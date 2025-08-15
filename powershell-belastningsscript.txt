@@ -1,4 +1,3 @@
-# Simuler CPU-belastning
 $cpuThreads = 8
 for ($i = 0; $i -lt $cpuThreads; $i++) {
     Start-Job -ScriptBlock {
@@ -8,7 +7,6 @@ for ($i = 0; $i -lt $cpuThreads; $i++) {
     }
 }
 
-# Simuler RAM-belastning (ca. 4 GB)
 $ramLoad = @()
 for ($i = 0; $i -lt 64; $i++) {
     # 64 blokke à 64 MB = 4096 MB = 4 GB
