@@ -1,0 +1,30 @@
+# Simuler CPU-belastning
+$cpuThreads = 8
+for ($i = 0; $i -lt $cpuThreads; $i++) {
+    Start-Job -ScriptBlock {
+        while ($true) {
+            [Math]::Sqrt(12345) > $null
+        }
+    }
+}
+
+# Simuler RAM-belastning (ca. 4 GB)
+$ramLoad = @()
+for ($i = 0; $i -lt 64; $i++) {
+    # 64 blokke à 64 MB = 4096 MB = 4 GB
+    $ramLoad += ,(New-Object Byte[] (64MB))
+}
+
+# Vent og vis systemstatus
+Start-Sleep -Seconds 5
+Write-Host "Top CPU-processer:"
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 | Format-Table -AutoSize
+
+Write-Host "`nRAM-status:"
+Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory, TotalVisibleMemorySize
+
+# Stop jobs og ryd RAM-belastning
+Start-Sleep -Seconds 30
+Get-Job | Remove-Job -Force
+$ramLoad = $null
+[System.GC]::Collect()
